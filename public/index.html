@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DUPLA DA TROPA — Cooperativo Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="bg-stars" aria-hidden="true"></div>
+
+  <!-- MENU PRINCIPAL + HUB ONLINE AO VIVO -->
+  <main id="screen-menu" class="screen active">
+    <div class="menu-hub-layout">
+      <div class="arcade-panel menu-card">
+        <div class="badge-online">MULTIPLAYER COOPERATIVO 2 JOGADORES</div>
+        <h1 class="game-logo">DUPLA DA TROPA</h1>
+        <p class="game-slogan">DOIS JOGADORES. UMA EQUIPE. UMA MISSÃO.</p>
+
+        <div class="player-id-box">
+          <label for="input-nickname">SEU APELIDO NA TROPA</label>
+          <div class="nickname-row">
+            <input id="input-nickname" type="text" maxlength="16" placeholder="Digite seu apelido..." />
+            <span id="conn-pill" class="conn-pill offline">OFFLINE</span>
+            <button id="btn-open-profile" class="btn btn-mini" title="Perfil e Servidor Online">REDE</button>
+          </div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-quickmatch" class="btn btn-primary">COOP ONLINE (ACHAR DUPLA)</button>
+          <div class="menu-subrow">
+            <button id="btn-create-room" class="btn btn-secondary" style="flex:1">CRIAR SALA</button>
+            <button id="btn-open-join" class="btn btn-secondary" style="flex:1">ENTRAR COM CÓDIGO</button>
+          </div>
+          <button id="btn-play-local" class="btn btn-accent">TREINO LOCAL 2P (ESCOLHER BONECOS)</button>
+          <div class="menu-subrow">
+            <button id="btn-ranking" class="btn btn-ghost">RANKING COOP</button>
+            <button id="btn-howto" class="btn btn-ghost">COMO JOGAR</button>
+          </div>
+        </div>
+
+        <div class="audio-bar">
+          <button id="btn-mute" class="btn btn-mini">SOM: LIGADO</button>
+          <input id="input-volume" type="range" min="0" max="1" step="0.05" value="0.35" aria-label="Volume" />
+        </div>
+      </div>
+
+      <!-- HUB ONLINE AO VIVO (CHAT GLOBAL + JOGADORES + SALAS ABERTAS) -->
+      <aside class="arcade-panel online-hub-card">
+        <div class="hub-section-head">
+          <span>JOGADORES ONLINE</span>
+          <span id="online-count-badge" class="hub-badge">0 ONLINE</span>
+        </div>
+        <div id="online-players-list" class="online-players-list">
+          <div class="muted">Conectando ao servidor...</div>
+        </div>
+
+        <div class="hub-section-head" style="margin-top:12px;">
+          <span>SALAS ABERTAS</span>
+          <button id="btn-create-public" class="btn btn-mini">ABRIR SALA PÚBLICA</button>
+        </div>
+        <div id="open-rooms-list" class="open-rooms-list">
+          <div class="muted">Nenhuma sala aberta no momento.</div>
+        </div>
+
+        <div class="hub-section-head" style="margin-top:12px;">
+          <span>CHAT GLOBAL DA TROPA</span>
+        </div>
+        <div id="global-chat-log" class="chat-log"></div>
+        <form id="global-chat-form" class="chat-form">
+          <input id="global-chat-input" type="text" maxlength="160" placeholder="Fale com a tropa..." autocomplete="off" />
+          <button type="submit" class="btn btn-mini">ENVIAR</button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <!-- MODAL PERFIL & MULTIPLAYER ONLINE -->
+  <section id="screen-profile" class="screen">
+    <div class="arcade-panel compact-card" style="text-align:left;">
+      <h2 style="text-align:center; color:var(--neon-blue); margin-top:0;">PERFIL &amp; MULTIPLAYER ONLINE</h2>
+      <p class="muted" style="text-align:center;">Defina seu apelido e configure o servidor online.</p>
+
+      <div class="player-id-box">
+        <label for="profile-nickname">SEU APELIDO (2 a 16 letras):</label>
+        <input id="profile-nickname" type="text" maxlength="16" />
+      </div>
+
+      <div class="profile-status-box">
+        <div><span>STATUS DA REDE:</span> <strong id="profile-net-status" style="color:var(--neon-green);">● CONECTADO</strong></div>
+        <div><span>SERVIDOR ATUAL:</span> <strong id="profile-current-server" style="color:var(--neon-blue);">-</strong></div>
+        <div><span>ID PERSISTENTE:</span> <strong id="profile-player-id" style="color:var(--neon-pink);">-</strong></div>
+      </div>
+
+      <div class="player-id-box">
+        <label for="profile-remote-url">SERVIDOR REMOTO / RENDER (OPCIONAL):</label>
+        <input id="profile-remote-url" type="text" placeholder="Ex: https://dupla-da-tropa.onrender.com" />
+        <small class="muted">Deixe vazio para detecção automática (localhost ou nuvem).</small>
+      </div>
+
+      <div class="row-actions" style="margin-top:16px;">
+        <button id="btn-profile-save" class="btn btn-accent" style="flex:1;">SALVAR ALTERAÇÕES</button>
+        <button id="btn-profile-close" class="btn btn-ghost">FECHAR</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENTRAR EM SALA -->
+  <section id="screen-join" class="screen">
+    <div class="arcade-panel compact-card">
+      <h2>ENTRAR EM SALA</h2>
+      <p class="muted">Digite o código de 5 caracteres enviado pelo seu amigo:</p>
+      <input id="input-room-code" class="code-input" type="text" maxlength="6" placeholder="EX: A7K9P" />
+      <p id="join-error" class="error-text"></p>
+      <div class="row-actions">
+        <button id="btn-join-confirm" class="btn btn-primary">ENTRAR</button>
+        <button id="btn-join-back" class="btn btn-ghost">VOLTAR</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOBBY COOPERATIVO -->
+  <section id="screen-lobby" class="screen">
+    <div class="arcade-panel lobby-card">
+      <div class="lobby-header">
+        <div>
+          <span class="label-mini">CÓDIGO DA SALA</span>
+          <div class="room-code-wrap">
+            <span id="lobby-code" class="room-code">-----</span>
+            <button id="btn-copy-code" class="btn btn-mini">COPIAR CÓDIGO</button>
+            <button id="btn-copy-link" class="btn btn-mini">COPIAR LINK</button>
+          </div>
+        </div>
+        <div class="difficulty-box">
+          <span class="label-mini">RITMO INICIAL</span>
+          <select id="select-difficulty">
+            <option value="FACIL">FÁCIL — Clássico</option>
+            <option value="MEDIO">MÉDIO — Acelerado</option>
+            <option value="DIFICIL">DIFÍCIL — Intenso</option>
+            <option value="EXTREMO">EXTREMO — Insano</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="lobby-slots">
+        <div id="slot-0" class="player-slot">
+          <canvas id="slot-0-avatar" width="64" height="96" class="pixel-canvas"></canvas>
+          <div class="slot-info">
+            <div class="slot-tag p1">JOGADOR 1</div>
+            <div id="slot-0-name" class="slot-name">Aguardando...</div>
+            <div id="slot-0-char" class="slot-char">-</div>
+            <div id="slot-0-status" class="slot-status">AGUARDANDO</div>
+          </div>
+        </div>
+
+        <div class="vs-badge">COOP</div>
+
+        <div id="slot-1" class="player-slot">
+          <canvas id="slot-1-avatar" width="64" height="96" class="pixel-canvas"></canvas>
+          <div class="slot-info">
+            <div class="slot-tag p2">JOGADOR 2</div>
+            <div id="slot-1-name" class="slot-name">Aguardando amigo...</div>
+            <div id="slot-1-char" class="slot-char">-</div>
+            <div id="slot-1-status" class="slot-status">VAGA ABERTA</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="char-select-section">
+        <div class="char-select-header">
+          <h3>ESCOLHA SEU PERSONAGEM (15 DA TROPA)</h3>
+          <div id="vitor-variant-box" class="variant-box hidden">
+            <span>VARIANTE VITOR:</span>
+            <button id="btn-var-sonic" class="btn btn-mini active">SONIC</button>
+            <button id="btn-var-mario" class="btn btn-mini">MARIO</button>
+          </div>
+        </div>
+        <div id="char-grid" class="char-grid"></div>
+        <div id="selected-char-detail" class="char-detail-bar"></div>
+      </div>
+
+      <p id="lobby-error" class="error-text"></p>
+
+      <div class="lobby-chat-box">
+        <div class="hub-section-head"><span>CHAT DA DUPLA</span></div>
+        <div id="room-chat-log" class="chat-log chat-log-sm"></div>
+        <form id="room-chat-form" class="chat-form">
+          <input id="room-chat-input" type="text" maxlength="140" placeholder="Combine a estratégia com seu parceiro..." autocomplete="off" />
+          <button type="submit" class="btn btn-mini">ENVIAR</button>
+        </form>
+      </div>
+
+      <div class="lobby-actions">
+        <button id="btn-lobby-leave" class="btn btn-ghost">SAIR DA SALA</button>
+        <button id="btn-lobby-ready" class="btn btn-secondary">CONFIRMAR PRONTIDÃO</button>
+        <button id="btn-lobby-start" class="btn btn-primary" disabled>INICIAR PARTIDA</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELEÇÃO DE PERSONAGENS TREINO LOCAL 2P -->
+  <section id="screen-local-setup" class="screen">
+    <div class="arcade-panel lobby-card">
+      <div class="lobby-header">
+        <div>
+          <span class="label-mini">TREINO LOCAL 2 JOGADORES</span>
+          <h2 style="margin:4px 0 0; font-size:16px; color:var(--neon-yellow);">ESCOLHA OS BONECOS DA DUPLA</h2>
+        </div>
+        <div class="difficulty-box">
+          <span class="label-mini">RITMO INICIAL</span>
+          <select id="local-select-difficulty">
+            <option value="FACIL">FÁCIL — Clássico</option>
+            <option value="MEDIO">MÉDIO — Acelerado</option>
+            <option value="DIFICIL">DIFÍCIL — Intenso</option>
+            <option value="EXTREMO">EXTREMO — Insano</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="lobby-slots">
+        <div id="local-slot-0" class="player-slot" style="cursor:pointer; border-color:var(--neon-blue);">
+          <canvas id="local-0-avatar" width="64" height="96" class="pixel-canvas"></canvas>
+          <div class="slot-info">
+            <div class="slot-tag p1">JOGADOR 1 (CLIQUE P/ EDITAR)</div>
+            <div id="local-0-name" class="slot-name">Jogador 1</div>
+            <div id="local-0-char" class="slot-char">Di5</div>
+            <div class="slot-status">W/ESPAÇO • S • X</div>
+          </div>
+        </div>
+
+        <div class="vs-badge">COOP</div>
+
+        <div id="local-slot-1" class="player-slot" style="cursor:pointer;">
+          <canvas id="local-1-avatar" width="64" height="96" class="pixel-canvas"></canvas>
+          <div class="slot-info">
+            <div class="slot-tag p2">JOGADOR 2 (CLIQUE P/ EDITAR)</div>
+            <div id="local-1-name" class="slot-name">Parceiro P2</div>
+            <div id="local-1-char" class="slot-char">Wendel</div>
+            <div class="slot-status">↑ • ↓ • E</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="char-select-section">
+        <div class="char-select-header">
+          <h3 id="local-editing-label">SELECIONANDO PARA: JOGADOR 1</h3>
+          <div id="local-vitor-variant-box" class="variant-box hidden">
+            <span>VARIANTE VITOR:</span>
+            <button id="local-btn-var-sonic" class="btn btn-mini active">SONIC</button>
+            <button id="local-btn-var-mario" class="btn btn-mini">MARIO</button>
+          </div>
+        </div>
+        <div id="local-char-grid" class="char-grid"></div>
+        <div id="local-char-detail" class="char-detail-bar"></div>
+      </div>
+
+      <div class="lobby-actions">
+        <button id="btn-local-back" class="btn btn-ghost">VOLTAR AO MENU</button>
+        <button id="btn-local-start" class="btn btn-primary">COMEÇAR CORRIDA 2P</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTIDA (HUD SUPERIOR + CANVAS CENTRAL + CONTROLES INFERIORES) -->
+  <section id="screen-game" class="screen game-screen">
+    <header class="game-hud">
+      <div class="hud-player p1">
+        <canvas id="hud-p1-avatar" width="32" height="48" class="pixel-canvas"></canvas>
+        <div>
+          <div id="hud-p1-name" class="hud-name">J1</div>
+          <div id="hud-p1-score" class="hud-score">0 pts</div>
+          <div id="hud-p1-state" class="hud-state">ATIVO</div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-team-row">
+          <span id="hud-team-score" class="hud-team-score">0</span>
+          <span class="hud-goal">PTS</span>
+          <span id="hud-timer" class="hud-goal" style="color:var(--neon-blue); font-weight:700;">00:00</span>
+          <span id="hud-conn-indicator" class="hud-ping">ONLINE</span>
+        </div>
+        <div class="hud-submeta" style="justify-content:center; gap:14px; margin-top:4px;">
+          <span id="hud-tier" style="color:var(--neon-green);">FÁCIL</span>
+          <span id="hud-biome">BAIRRO</span>
+          <span id="hud-destroyed">DESTRUÍDOS: 0</span>
+          <span id="hud-mult" class="hidden" style="color:var(--neon-yellow);">2X AURA!</span>
+        </div>
+      </div>
+
+      <div class="hud-player p2">
+        <div>
+          <div id="hud-p2-name" class="hud-name">J2</div>
+          <div id="hud-p2-score" class="hud-score">0 pts</div>
+          <div id="hud-p2-state" class="hud-state">ATIVO</div>
+        </div>
+        <canvas id="hud-p2-avatar" width="32" height="48" class="pixel-canvas"></canvas>
+      </div>
+    </header>
+
+    <div class="canvas-stage">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+      <div id="spectator-banner" class="spectator-banner hidden">
+        VOCÊ CAIU — AGUARDANDO RESGATE DO PARCEIRO!
+      </div>
+      <div id="rescue-hud" class="rescue-hud hidden">
+        <div class="rescue-title">SEU PARCEIRO PRECISA DE AJUDA!</div>
+        <div class="rescue-sub" id="rescue-sub">Resgatando...</div>
+        <div class="rescue-track"><div id="rescue-fill" class="rescue-fill"></div></div>
+        <div class="rescue-meta"><span id="rescue-pts">0 / 100 PTS DE RESGATE</span></div>
+      </div>
+      <div id="revived-toast" class="revived-toast hidden">
+        PARCEIRO REVIVIDO!
+      </div>
+      <div id="match-chat-toast" class="match-chat-toast hidden"></div>
+    </div>
+
+    <div id="quick-chat-bar" class="quick-chat-bar">
+      <button class="btn btn-mini quick-msg-btn" data-msg="BORA!">BORA!</button>
+      <button class="btn btn-mini quick-msg-btn" data-msg="AJUDA!">AJUDA!</button>
+      <button class="btn btn-mini quick-msg-btn" data-msg="BOA!">BOA!</button>
+      <button class="btn btn-mini quick-msg-btn" data-msg="VALEU!">VALEU!</button>
+    </div>
+
+    <footer class="game-controls">
+      <button id="ctrl-jump" class="ctrl-btn ctrl-jump">PULAR <small>(ESPAÇO / W / ↑)</small></button>
+      <button id="ctrl-crouch" class="ctrl-btn ctrl-crouch">AGACHAR <small>(S / ↓)</small></button>
+      <button id="ctrl-skill" class="ctrl-btn ctrl-skill">
+        <span id="ctrl-skill-label">HABILIDADE</span>
+        <small id="ctrl-skill-cd">(X / E) PRONTA</small>
+      </button>
+    </footer>
+  </section>
+
+  <!-- RESULTADO DA PARTIDA -->
+  <section id="screen-result" class="screen">
+    <div class="arcade-panel result-card">
+      <h2 id="result-title" class="result-title">VITÓRIA DA DUPLA!</h2>
+      <p id="result-subtitle" class="muted">Meta coletiva alcançada!</p>
+
+      <div class="result-stats-grid">
+        <div class="stat-box"><span>PONTUAÇÃO TOTAL</span><strong id="res-team-score">0</strong></div>
+        <div class="stat-box"><span>META</span><strong id="res-goal">1000</strong></div>
+        <div class="stat-box"><span>TEMPO</span><strong id="res-time">0s</strong></div>
+        <div class="stat-box"><span>DESTRUÍDOS</span><strong id="res-destroyed">0</strong></div>
+      </div>
+
+      <div class="result-players">
+        <div class="res-player-box">
+          <canvas id="res-p1-avatar" width="48" height="72" class="pixel-canvas"></canvas>
+          <div>
+            <strong id="res-p1-name">J1</strong>
+            <div id="res-p1-detail">0 pts</div>
+          </div>
+        </div>
+        <div class="res-player-box">
+          <canvas id="res-p2-avatar" width="48" height="72" class="pixel-canvas"></canvas>
+          <div>
+            <strong id="res-p2-name">J2</strong>
+            <div id="res-p2-detail">0 pts</div>
+          </div>
+        </div>
+      </div>
+
+      <p id="rematch-status" class="muted"></p>
+
+      <div class="row-actions">
+        <button id="btn-rematch" class="btn btn-primary">JOGAR NOVAMENTE</button>
+        <button id="btn-invite-other" class="btn btn-secondary">CONVIDAR OUTRO AMIGO</button>
+        <button id="btn-result-menu" class="btn btn-ghost">VOLTAR AO MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RANKING COOPERATIVO -->
+  <section id="screen-ranking" class="screen">
+    <div class="arcade-panel ranking-card">
+      <h2>RANKING COOPERATIVO</h2>
+      <p class="muted">Melhores duplas exclusivas do DUPLA DA TROPA</p>
+      <div class="ranking-table-wrap">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>DUPLA</th>
+              <th>RECORDE</th>
+              <th>VITÓRIAS</th>
+              <th>PARTIDAS</th>
+            </tr>
+          </thead>
+          <tbody id="ranking-tbody"></tbody>
+        </table>
+      </div>
+      <div class="row-actions">
+        <button id="btn-ranking-back" class="btn btn-ghost">VOLTAR AO MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO JOGAR -->
+  <section id="screen-howto" class="screen">
+    <div class="arcade-panel compact-card">
+      <h2>COMO JOGAR</h2>
+      <ul class="howto-list">
+        <li><strong>2 Jogadores na Mesma Pista:</strong> Cada jogador controla seu próprio personagem (Pista 1 e Pista 2).</li>
+        <li><strong>Controles PC:</strong> Pular (<code>Espaço / W / ↑</code>), Agachar (<code>S / ↓</code>), Habilidade (<code>X / E</code>).</li>
+        <li><strong>Objetivo:</strong> Somem pontos juntos para atingir a meta antes que os dois sejam derrotados.</li>
+        <li><strong>Modo Espectador:</strong> Se um cair, o outro continua! Se completar a meta, a dupla vence!</li>
+      </ul>
+      <div class="row-actions">
+        <button id="btn-howto-back" class="btn btn-primary">ENTENDI!</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/js/shared/GameConfig.js"></script>
+  <script src="/js/game/audio/RetroAudio.js"></script>
+  <script src="/js/game/characters/PixelSpriteGenerator.js"></script>
+  <script src="/js/game/CoopGameEngine.js"></script>
+  <script src="/js/multiplayer/CoopSocketClient.js"></script>
+  <script src="/js/ui/AppController.js"></script>
+</body>
+</html>

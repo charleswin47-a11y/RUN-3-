@@ -1,0 +1,27 @@
+{
+  "name": "dupla-da-tropa",
+  "version": "1.0.0",
+  "description": "DUPLA DA TROPA — Jogo arcade cooperativo online 2 jogadores (Pixel Art 16-bit) do universo A Grande Família",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node tests/run-tests.js"
+  },
+  "keywords": [
+    "multiplayer",
+    "coop",
+    "pixel-art",
+    "arcade",
+    "websocket",
+    "dupla-da-tropa"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}

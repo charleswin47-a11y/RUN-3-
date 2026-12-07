@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: dupla-da-tropa
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: ./data/dupla_da_tropa.db
+      - key: ROOM_EXPIRE_MS
+        value: "300000"
+      - key: RECONNECT_GRACE_MS
+        value: "30000"
+      - key: RUN_INTEGRATION_SECRET
+        generateValue: true
